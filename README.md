@@ -1,48 +1,60 @@
 # skillforge
 
-Turn a CLI, a `docker-compose.yml`, an OpenAPI/Swagger spec or a docs page into a
-token-lean [Agent Skill](https://agentskills.io).
+**Turn any CLI, docker-compose file, API spec or docs page into an Agent Skill.**
+
+Your AI agent guesses commands and flags. A short `SKILL.md` gives it the right ones,
+without loading pages of documentation into its context.
+
+> Early version (v0.1). Feedback and issues are welcome.
 
 ## Install
 
 ```bash
-uv tool install .      # or: pipx install .
+uv tool install https://github.com/octiraffo/REPO/archive/refs/heads/main.zip
 ```
 
-## Configure
-
-| Provider   | Required                                                  |
-|------------|-----------------------------------------------------------|
-| Anthropic  | `ANTHROPIC_API_KEY`                                       |
-| OpenAI     | `OPENAI_API_KEY`, `SKILLFORGE_MODEL`                      |
-| OpenRouter | `OPENROUTER_API_KEY`, `SKILLFORGE_MODEL`                  |
-| Ollama     | `SKILLFORGE_PROVIDER=ollama`, `SKILLFORGE_MODEL`          |
-
-Optional: `SKILLFORGE_PROVIDER`, `SKILLFORGE_BASE_URL`, `SKILLFORGE_API_KEY`, `GITHUB_TOKEN`.
-
-## Use
+## Quick start
 
 ```bash
-skillforge from-cli "docker compose"
-skillforge from-file ./docker-compose.yml --global
-skillforge from-file ./openapi.json --global --agent gemini
-skillforge from-url https://github.com/astral-sh/uv --out .cursor/skills
-skillforge from-cli git --dry-run     # inspect what would be sent, free
+export ANTHROPIC_API_KEY="your-key"     # PowerShell: $env:ANTHROPIC_API_KEY="your-key"
+skillforge from-cli uv
 ```
+
+The result is saved in `./skills/uv/SKILL.md`.
+
+No API key yet? Preview what would be sent, for free:
+
+```bash
+skillforge from-cli uv --dry-run
+```
+
+## Sources
+
+| Command | Input |
+|---|---|
+| `skillforge from-cli "git"` | `--help` of a tool and its subcommands |
+| `skillforge from-file docker-compose.yml` | Compose services, plus a helper script |
+| `skillforge from-file openapi.json` | OpenAPI / Swagger spec |
+| `skillforge from-url https://...` | Docs page or GitHub README |
+
+Add `--global` to save in `~/.claude/skills/` (or `--global --agent gemini`).
+
+## Providers
+
+| Provider | Required variables |
+|---|---|
+| Anthropic | `ANTHROPIC_API_KEY` |
+| OpenAI | `OPENAI_API_KEY`, `SKILLFORGE_MODEL` |
+| OpenRouter | `OPENROUTER_API_KEY`, `SKILLFORGE_MODEL` |
+| Ollama | `SKILLFORGE_PROVIDER=ollama`, `SKILLFORGE_MODEL` |
 
 ## Safety
 
-- `from-cli` executes `<command> --help` and `<command> <sub> --help`. Use trusted tools only.
-  Destructive-looking subcommands are not probed.
-- Compose environment **values** are never sent to the LLM. Other sources (help text,
-  API specs, web pages) are sent as they are: check with `--dry-run`.
-- Model-written scripts require `--scripts`. Review them and every generated `SKILL.md`.
-- With Ollama, small default context windows can silently cut long sources: raise the
-  context size or lower `--max-chars`.
+- `from-cli` runs the command with `--help`. Use it only with tools you trust.
+- Environment variable values in compose files are never sent to the AI.
+  Other sources are sent as they are: check them with `--dry-run`.
+- Scripts written by the AI are saved only with `--scripts`. Review them.
 
-## Develop
+## License
 
-```bash
-uv sync --extra dev
-uv run pytest
-```
+MIT

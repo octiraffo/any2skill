@@ -1,16 +1,16 @@
-# skillforge
+# any2skill
 
 **Turn any CLI, docker-compose file, API spec or docs page into an Agent Skill.**
 
 Your AI agent guesses commands and flags. A short `SKILL.md` gives it the right ones,
 without loading pages of documentation into its context.
 
-> Early version (v0.1). Feedback and issues are welcome.
+> Early version (v0.1). The command is `skillforge`. Feedback and issues are welcome.
 
 ## Install
 
 ```bash
-uv tool install https://github.com/octiraffo/REPO/archive/refs/heads/main.zip
+uv tool install https://github.com/octiraffo/any2skill/archive/refs/heads/main.zip
 ```
 
 ## Quick start

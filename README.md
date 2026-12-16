@@ -1,84 +1,48 @@
-# any2skill
 # skillforge
 
-**Turn any CLI tool, OpenAPI spec, or `docker-compose.yml` into a token-optimized `SKILL.md` for AI coding agents in seconds.**
+Turn a CLI, a `docker-compose.yml`, an OpenAPI/Swagger spec or a docs page into a
+token-lean [Agent Skill](https://agentskills.io).
 
-Stop wasting context window tokens pasting massive `--help` outputs or writing boilerplate Agent Skills by hand. `skillforge` inspects your local tools, services, or docs and compiles a battle-tested, ultra-compact skill folder ready for **Claude Code**, **Gemini CLI**, **Cursor**, and **Windsurf**.
-
----
-
-## ✨ Features
-
-- **CLI to Skill:** Runs `--help` across subcommands and distills only the flags and workflows your agent actually needs.
-- **Docker Compose to Skill:** Reads your `docker-compose.yml` and teaches your agent how to manage, debug, and query your local stack safely.
-- **Docs/OpenAPI to Skill:** Scrapes documentation URLs or Swagger specs and strips out all the fluff.
-- **Token-Diet Engine:** Strictly enforces concise markdown and high-signal examples to keep your agent's context window fast and cheap.
-- **Zero Lock-in:** Works with Anthropic, OpenAI, OpenRouter, or local models via Ollama.
-
----
-
-## 🚀 Quickstart
-
-Run instantly without permanent installation using `uv`:
+## Install
 
 ```bash
-# Generate a skill from any CLI tool installed on your machine
-uvx skillforge from-cli "ffmpeg"
-
-# Generate a skill from your local infrastructure
-uvx skillforge from-file ./docker-compose.yml --name local-stack
-
-# Generate a skill from online documentation
-uvx skillforge from-url https://example.com --name example-api
+uv tool install .      # or: pipx install .
 ```
 
-### Install globally
+## Configure
+
+| Provider   | Required                                                  |
+|------------|-----------------------------------------------------------|
+| Anthropic  | `ANTHROPIC_API_KEY`                                       |
+| OpenAI     | `OPENAI_API_KEY`, `SKILLFORGE_MODEL`                      |
+| OpenRouter | `OPENROUTER_API_KEY`, `SKILLFORGE_MODEL`                  |
+| Ollama     | `SKILLFORGE_PROVIDER=ollama`, `SKILLFORGE_MODEL`          |
+
+Optional: `SKILLFORGE_PROVIDER`, `SKILLFORGE_BASE_URL`, `SKILLFORGE_API_KEY`, `GITHUB_TOKEN`.
+
+## Use
 
 ```bash
-uv tool install skillforge
-# or
-pipx install skillforge
+skillforge from-cli "docker compose"
+skillforge from-file ./docker-compose.yml --global
+skillforge from-file ./openapi.json --global --agent gemini
+skillforge from-url https://github.com/astral-sh/uv --out .cursor/skills
+skillforge from-cli git --dry-run     # inspect what would be sent, free
 ```
 
----
+## Safety
 
-## ⚙️ Configuration
+- `from-cli` executes `<command> --help` and `<command> <sub> --help`. Use trusted tools only.
+  Destructive-looking subcommands are not probed.
+- Compose environment **values** are never sent to the LLM. Other sources (help text,
+  API specs, web pages) are sent as they are: check with `--dry-run`.
+- Model-written scripts require `--scripts`. Review them and every generated `SKILL.md`.
+- With Ollama, small default context windows can silently cut long sources: raise the
+  context size or lower `--max-chars`.
 
-Set your preferred LLM provider via environment variables:
+## Develop
 
 ```bash
-export SKILLFORGE_API_KEY="your-api-key"
-export SKILLFORGE_MODEL="claude-3-5-haiku-latest" # or gpt-4o-mini, ollama/llama3, etc.
+uv sync --extra dev
+uv run pytest
 ```
-
----
-
-## 📂 Output Structure
-
-By default, `skillforge` outputs a clean, standard-compliant skill directory:
-
-```text
-.claude/skills/ffmpeg/
-└── SKILL.md   # Frontmatter triggers + high-density commands + edge cases
-```
-
-Use `--target cursor` or `--target gemini` to automatically place the generated skill in the right directory for your workflow.
-
----
-
-## 🗺️ Roadmap
-
-- [x] CLI `--help` recursive parser
-- [x] `docker-compose.yml` & OpenAPI parser
-- [ ] Auto-validation sandbox (tests generated commands in a dry-run before saving)
-- [ ] Interactive TUI mode to select which subcommands to include
-
----
-
-## 🤝 Contributing
-
-PRs are welcome! If you have ideas for new extractors (e.g., `Makefile`, `package.json`, `kubectl`), open an issue or submit a pull request.
-
-## 📄 License
-
-MIT
